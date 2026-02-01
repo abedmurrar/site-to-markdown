@@ -139,7 +139,8 @@ web_modules/
 
 # Next.js build output
 .next
-out
+# Project output directory
+out/
 
 # Nuxt.js build / generate output
 .nuxt

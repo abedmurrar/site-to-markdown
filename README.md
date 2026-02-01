@@ -21,6 +21,9 @@ Site to Markdown is a Node.js CLI tool that:
 - ✅ Respectful crawling with delays between requests
 - ✅ Single output file combining all pages
 - ✅ Source URL attribution for each page
+- ✅ Ignore specific HTML elements using CSS selectors
+- ✅ Filter elements by attribute values (keep elements without attribute, remove if attribute value doesn't match)
+- ✅ Ignore specific URL paths during crawling
 
 ## Requirements
 
@@ -32,7 +35,7 @@ Site to Markdown is a Node.js CLI tool that:
 1. Clone or download this repository
 2. Install dependencies:
 
-```bash
+```jsbash
 npm install
 ```
 
@@ -41,7 +44,7 @@ npm install
 ### Basic Usage
 
 ```bash
-node index.js <url> [output-file]
+node index.js <url> [output-file] [--ignore=selector] [--filter=attr=value] [--ignore-path=path] ...
 ```
 
 ### Examples
@@ -63,6 +66,51 @@ Convert a specific page and all linked pages on the same domain:
 ```bash
 node index.js https://docs.example.com/tutorials documentation.md
 ```
+
+Ignore specific HTML elements using CSS selectors (useful for removing navigation, headers, footers, etc.):
+
+```bash
+node index.js https://example.com output.md --ignore=nav --ignore="div#header"
+```
+
+You can pass multiple `--ignore` flags to remove multiple elements:
+
+```bash
+node index.js https://example.com output.md --ignore=nav --ignore=footer --ignore=".sidebar" --ignore="div#header"
+```
+
+Filter elements by attribute values. Elements without the attribute are kept, but elements with the attribute that don't match the value are removed:
+
+```bash
+# Only keep elements where data-role="main" (remove elements with data-role but different value)
+node index.js https://example.com output.md --filter="data-role=main"
+
+# Filter by class attribute
+node index.js https://example.com output.md --filter="class=content"
+
+# Multiple filters (each filter is applied independently)
+node index.js https://example.com output.md --filter="data-role=main" --filter="data-type=article"
+
+# Combine with ignore flags
+node index.js https://example.com output.md --ignore=nav --filter="data-role=main"
+```
+
+**Note:** The `--filter` flag only removes elements that **have** the specified attribute but the value doesn't match. Elements **without** the attribute are kept. This is useful for filtering out specific elements while preserving content that doesn't have the attribute.
+
+Ignore specific URL paths during crawling (useful for skipping API endpoints, admin sections, etc.):
+
+```bash
+# Ignore a specific path
+node index.js https://example.com output.md --ignore-path=/api
+
+# Ignore multiple paths
+node index.js https://example.com output.md --ignore-path=/api --ignore-path=/admin --ignore-path=/private
+
+# Path matching is prefix-based, so /api will ignore /api/users, /api/posts, etc.
+node index.js https://example.com output.md --ignore-path=/api
+```
+
+**Note:** The `--ignore-path` flag uses prefix matching. For example, `--ignore-path=/api` will ignore `/api`, `/api/users`, `/api/posts`, etc. Trailing slashes are normalized, so `/api/` and `/api` are treated the same.
 
 ## How It Works
 
@@ -89,7 +137,7 @@ The generated Markdown file includes:
 
 Example structure:
 
-```markdown
+```jsmarkdown
 # Website Content
 
 *Generated from 5 page(s)*
