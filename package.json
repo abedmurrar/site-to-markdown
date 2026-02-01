@@ -1,0 +1,20 @@
+{
+  "name": "site-to-markdown",
+  "version": "1.0.0",
+  "description": "CLI tool to convert entire websites to markdown",
+  "main": "index.js",
+  "bin": {
+    "site-to-markdown": "./index.js"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": ["markdown", "crawler", "html", "cli"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cheerio": "^1.0.0-rc.12",
+    "node-fetch": "^2.7.0",
+    "turndown": "^7.1.3"
+  }
+}
